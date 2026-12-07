@@ -1,0 +1,44 @@
+<%- include("../partials/head", { title: "Create your account" }) %>
+<main class="auth-layout">
+  <section class="auth-aside">
+    <a class="brand brand-light" href="/login" aria-label="Daylight home">
+      <span class="brand-mark">d</span><span>daylight</span>
+    </a>
+    <div class="auth-message">
+      <span class="eyebrow">A calmer way to get things done</span>
+      <h1>Small steps.<br><span>Big days.</span></h1>
+      <p>Bring your to-dos, priorities, and good intentions together in one lovely, focused space.</p>
+      <div class="quote-card glass">
+        <span class="quote-stars">✳</span>
+        <p>Start with one thing. Let the momentum follow.</p>
+        <span class="quote-credit">YOUR SPACE TO GET THINGS DONE</span>
+      </div>
+    </div>
+    <span class="aside-note">Thoughtful planning, one day at a time.</span>
+  </section>
+
+  <section class="auth-main">
+    <div class="auth-topline">
+      <span>Already have an account?</span><a href="/login">Sign in <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="auth-card">
+      <div class="auth-heading">
+        <span class="eyebrow">Your next chapter</span>
+        <h2>Create your account</h2>
+        <p>Set up your space and get started.</p>
+      </div>
+      <% if (error) { %><div class="alert" role="alert"><%= error %></div><% } %>
+      <form class="auth-form" action="/auth/signup" method="post">
+        <label for="name">Your name</label>
+        <input id="name" name="name" type="text" placeholder="What should we call you?" autocomplete="name" maxlength="80" required>
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required>
+        <button class="button button-primary button-wide" type="submit">Create account <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="auth-legal">Your tasks are private to your account.</p>
+    </div>
+  </section>
+</main>
+<%- include("../partials/footer") %>

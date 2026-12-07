@@ -1,0 +1,147 @@
+<%- include("partials/head", { title: "Your day" }) %>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="/dashboard"><span class="brand-mark">d</span><span>daylight</span></a>
+    <div class="sidebar-label">WORKSPACE</div>
+    <nav class="side-nav" aria-label="Main navigation">
+      <a class="side-link side-link-active" href="/dashboard"><span class="nav-icon">▦</span> My tasks <span class="nav-count"><%= active %></span></a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="profile-chip">
+        <span class="avatar"><%= user.name.slice(0, 1).toUpperCase() %></span>
+        <span class="profile-copy"><strong><%= user.name %></strong><small>Personal space</small></span>
+      </div>
+      <form action="/logout" method="post"><button class="side-link signout-button" type="submit"><span class="nav-icon">↪</span> Sign out</button></form>
+      <div class="sidebar-footnote">Make today a little lighter.</div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="breadcrumb">Workspace <span>/</span> <strong>My tasks</strong></div>
+      <div class="topbar-date"><span class="status-dot"></span> Your personal space</div>
+    </header>
+
+    <div class="page-content">
+      <section class="welcome-row">
+        <div>
+          <span class="eyebrow">YOUR DAY, YOUR PACE</span>
+          <h1>Let’s make it count, <span><%= user.name.split(" ")[0] %>.</span></h1>
+          <p>One step at a time. You’ve got this.</p>
+        </div>
+        <div class="day-mark"><span>✳</span><small>MAKE<br>IT MATTER</small></div>
+      </section>
+
+      <% if (message) { %><div class="notice" role="status"><span>✦</span><%= message %></div><% } %>
+
+      <section class="stats-grid" aria-label="Task summary">
+        <article class="stat-card glass">
+          <span class="stat-icon stat-violet">▦</span>
+          <span class="stat-label">All tasks</span>
+          <strong><%= total %></strong>
+          <small>Everything on your list</small>
+        </article>
+        <article class="stat-card glass">
+          <span class="stat-icon stat-peach">◷</span>
+          <span class="stat-label">In progress</span>
+          <strong><%= active %></strong>
+          <small>Ready when you are</small>
+        </article>
+        <article class="stat-card glass">
+          <span class="stat-icon stat-mint">✓</span>
+          <span class="stat-label">Completed</span>
+          <strong><%= completed %></strong>
+          <small>Look at you go</small>
+        </article>
+      </section>
+
+      <section class="workspace-grid">
+        <div class="task-column">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">YOUR FOCUS</span>
+              <h2>Task list <span class="heading-count"><%= tasks.length %></span></h2>
+            </div>
+            <nav class="filter-tabs" aria-label="Filter tasks">
+              <a class="<%= filter === 'all' ? 'filter-active' : '' %>" href="/dashboard?filter=all">All</a>
+              <a class="<%= filter === 'active' ? 'filter-active' : '' %>" href="/dashboard?filter=active">To do</a>
+              <a class="<%= filter === 'completed' ? 'filter-active' : '' %>" href="/dashboard?filter=completed">Done</a>
+            </nav>
+          </div>
+
+          <div class="task-list">
+            <% if (tasks.length === 0) { %>
+              <div class="empty-state glass">
+                <span class="empty-icon"><%= total === 0 ? "✳" : "☀" %></span>
+                <h3><%= total === 0 ? "A fresh page." : "All clear here." %></h3>
+                <p><%= total === 0 ? "Add your first task and give your day a little direction." : "There’s nothing in this view right now. Enjoy the breathing room." %></p>
+              </div>
+            <% } %>
+            <% tasks.forEach((task) => { %>
+              <article class="task-card glass <%= task.completed ? 'task-completed' : '' %>">
+                <form action="/tasks/<%= task._id %>/toggle" method="post" class="complete-form">
+                  <button class="check-button <%= task.completed ? 'checked' : '' %>" type="submit" aria-label="<%= task.completed ? 'Mark incomplete' : 'Mark complete' %>"><%= task.completed ? "✓" : "" %></button>
+                </form>
+                <div class="task-body">
+                  <div class="task-title-row">
+                    <h3><%= task.title %></h3>
+                    <span class="priority priority-<%= task.priority.toLowerCase() %>"><span></span><%= task.priority %></span>
+                  </div>
+                  <% if (task.description) { %><p class="task-description"><%= task.description %></p><% } %>
+                  <div class="task-meta">
+                    <% if (task.dueDate) { %><span class="due-date">◷ <%= task.dueDate.toLocaleDateString("en", { timeZone: "UTC", month: "short", day: "numeric" }) %></span><% } %>
+                    <details class="edit-details">
+                      <summary>Edit</summary>
+                      <form class="edit-form" action="/tasks/<%= task._id %>/update" method="post">
+                        <label>Task<input name="title" value="<%= task.title %>" maxlength="120" required></label>
+                        <label>Notes<textarea name="description" rows="2" maxlength="500"><%= task.description %></textarea></label>
+                        <div class="edit-fields">
+                          <label>Priority<select name="priority">
+                            <% ["Low", "Medium", "High"].forEach((priority) => { %><option value="<%= priority %>" <%= task.priority === priority ? "selected" : "" %>><%= priority %></option><% }); %>
+                          </select></label>
+                          <label>Due date<input name="dueDate" type="date" value="<%= task.dueDate ? task.dueDate.toISOString().slice(0, 10) : '' %>"></label>
+                        </div>
+                        <button class="button button-small button-primary" type="submit">Save changes</button>
+                      </form>
+                    </details>
+                    <form action="/tasks/<%= task._id %>/delete" method="post" class="delete-form" onsubmit="return confirm('Delete this task?')">
+                      <button class="text-button delete-button" type="submit" aria-label="Delete <%= task.title %>">Delete</button>
+                    </form>
+                  </div>
+                </div>
+              </article>
+            <% }); %>
+          </div>
+        </div>
+
+        <aside class="add-panel glass">
+          <div class="add-panel-heading">
+            <span class="add-icon">＋</span>
+            <div><span class="eyebrow">A THOUGHT, CAPTURED</span><h2>Add a task</h2></div>
+          </div>
+          <p class="panel-intro">Get it out of your head and onto your list.</p>
+          <form action="/tasks" method="post" class="task-form">
+            <label for="title">What needs doing?</label>
+            <input id="title" name="title" type="text" placeholder="e.g. Plan the week ahead" maxlength="120" required>
+            <label for="description">A little detail <span class="optional">(optional)</span></label>
+            <textarea id="description" name="description" rows="3" placeholder="Add a note to future you..." maxlength="500"></textarea>
+            <div class="form-pair">
+              <label for="priority">Priority
+                <select id="priority" name="priority">
+                  <option value="Low">Low</option><option value="Medium" selected>Medium</option><option value="High">High</option>
+                </select>
+              </label>
+              <label for="dueDate">Due date
+                <input id="dueDate" name="dueDate" type="date">
+              </label>
+            </div>
+            <button class="button button-primary button-wide" type="submit">Add to my list <span aria-hidden="true">→</span></button>
+          </form>
+          <div class="gentle-reminder"><span>✦</span> Progress over perfection.</div>
+        </aside>
+      </section>
+      <footer class="page-footer"><span>DAYLIGHT</span><span>A little progress is still progress.</span></footer>
+    </div>
+  </main>
+</div>
+<%- include("partials/footer") %>
